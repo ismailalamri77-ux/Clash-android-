@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Generator Konfigurasi Clash</title>
+<style>
+  :root{
+    --bg:#f4f5f7; --card:#ffffff; --ink:#2b2f36; --muted:#6b7280;
+    --line:#c9ced6; --line-soft:#e5e8ee; --field:#ffffff;
+    --red:#e8442e; --red-dark:#cf3620; --ok:#12805c; --ok-bg:#e6f4ee;
+    --warn:#9a6206; --warn-bg:#fdf3e0; --err:#b42318; --err-bg:#fdecea;
+    --code-bg:#14181f; --code-ink:#e8edf5; --chip:#eef1f6;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101318; --card:#1a1f27; --ink:#eef1f6; --muted:#9aa5b5;
+      --line:#3a424f; --line-soft:#2a313c; --field:#141920;
+      --red:#f0523a; --red-dark:#e8442e; --ok:#3ecf9b; --ok-bg:#123128;
+      --warn:#f2c14e; --warn-bg:#33290f; --err:#ff8a7a; --err-bg:#3a1a16;
+      --code-bg:#0b0e13; --code-ink:#e8edf5; --chip:#232a35;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  main{max-width:860px;margin:0 auto;padding:28px 18px 56px}
+  h1{font-size:clamp(30px,6vw,44px);line-height:1.15;font-weight:650;letter-spacing:-.01em;margin:6px 0 10px}
+  .sub{color:var(--muted);font-size:16px;line-height:1.55;margin:0 0 24px;max-width:640px}
+  .card{background:var(--card);border:1px solid var(--line-soft);border-radius:14px;padding:22px;margin-bottom:18px}
+  label.f{display:block;font-weight:700;font-size:17px;margin:0 0 9px}
+  .hint{font-weight:400;color:var(--muted);font-size:14px;line-height:1.5;margin:-3px 0 10px}
+  textarea,input[type="text"],input[type="number"],select{
+    width:100%;background:var(--field);color:var(--ink);
+    border:1px solid var(--line);border-radius:6px;
+    font-size:16px;padding:12px 14px;min-height:48px;
+  }
+  textarea{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.55;min-height:168px;resize:vertical;word-break:break-all}
+  textarea:focus,input:focus,select:focus{outline:2px solid var(--red);outline-offset:1px;border-color:transparent}
+  select{appearance:none;-webkit-appearance:none;padding-right:42px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 15px center}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .field{margin-bottom:20px}
+  .field:last-child{margin-bottom:0}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .btn{
+    appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:8px;padding:10px 16px;font-size:15px;font-weight:600;cursor:pointer;min-height:44px;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+  .btn.primary:hover{background:var(--red-dark)}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .submit{
+    appearance:none;border:0;background:var(--red);color:#fff;cursor:pointer;
+    font-size:17px;font-weight:700;letter-spacing:.14em;
+    padding:16px 44px;min-height:56px;border-radius:4px;
+    display:inline-flex;align-items:center;gap:12px;
+  }
+  .submit:hover{background:var(--red-dark)}
+  .submit:disabled{opacity:.6;cursor:wait}
+  .count{color:var(--muted);font-size:14px;margin-top:8px}
+  details.adv{margin-top:4px}
+  details.adv summary{
+    cursor:pointer;font-weight:700;font-size:16px;padding:12px 2px;min-height:44px;
+    display:flex;align-items:center;gap:8px;list-style:none;
+  }
+  details.adv summary::-webkit-details-marker{display:none}
+  details.adv summary::before{content:"▸";color:var(--red);font-size:15px}
+  details.adv[open] summary::before{content:"▾"}
+  .adv-body{padding-top:6px}
+  .adv-body label.f{font-size:15px}
+  .hidden{display:none!important}
+
+  #result{display:none}
+  #result.show{display:block}
+  .status{border-radius:10px;padding:14px 16px;font-size:15px;line-height:1.55;margin-bottom:16px}
+  .status.ok{background:var(--ok-bg);color:var(--ok)}
+  .status.err{background:var(--err-bg);color:var(--err)}
+  .status.warn{background:var(--warn-bg);color:var(--warn)}
+  .status ul{margin:8px 0 0;padding-left:20px}
+  h2{font-size:20px;margin:0 0 12px}
+  .plist{list-style:none;margin:0 0 20px;padding:0;display:flex;flex-direction:column;gap:8px}
+  .plist li{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px;font-size:14px;
+  }
+  .plist .nm{font-weight:700;word-break:break-word}
+  .plist .sv{color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}
+  .tag{background:var(--chip);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+  .tag.bad{background:var(--err-bg);color:var(--err)}
+  .codewrap{position:relative}
+  pre{
+    margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:10px;
+    padding:16px;font-size:13px;line-height:1.6;overflow:auto;max-height:520px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;
+  }
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:stretch}
+  .actions .btn{min-height:48px;padding:12px 20px}
+  .fname{display:flex;align-items:center;gap:0;flex:1 1 220px;max-width:340px}
+  .fname input{border-radius:8px 0 0 8px;border-right:0;min-height:48px}
+  .fname .ext{border:1px solid var(--line);border-left:0;border-radius:0 8px 8px 0;padding:0 12px;display:flex;align-items:center;color:var(--muted);font-family:ui-monospace,Menlo,monospace;font-size:14px;background:var(--field);min-height:48px}
+  .note{color:var(--muted);font-size:14px;line-height:1.6;margin:18px 2px 0}
+  .note b{color:var(--ink)}
+  .toast{
+    position:fixed;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
+    bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-size:15px;font-weight:600;
+    transition:opacity .2s,transform .2s;z-index:20;max-width:92vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (max-width:620px){
+    main{padding:20px 14px 48px}
+    .card{padding:18px 16px}
+    .row{grid-template-columns:1fr}
+    .submit{width:100%;justify-content:center}
+    .actions .btn{flex:1 1 140px}
+    .fname{max-width:none;flex-basis:100%}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Generate configuration for Clash and Surfboard</h1>
+  <p class="sub">Tempel link akun VPN kamu, lalu ubah jadi satu file konfigurasi Clash atau Surfboard yang siap diimpor. Semua diproses di perangkat ini — link kamu tidak dikirim ke server mana pun.</p>
+
+  <form id="form" class="card" novalidate>
+    <div class="field">
+      <label class="f" for="urls">List of import URLs (one URL per line)</label>
+      <p class="hint">Satu link per baris. Mendukung <b>vmess://</b>, <b>vless://</b>, <b>trojan://</b>, <b>ss://</b>, <b>ssr://</b>, <b>hysteria2://</b>, <b>tuic://</b>, <b>socks5://</b>, dan <b>http(s)://</b>. Isi langganan (subscription) dalam bentuk base64 juga bisa ditempel langsung.</p>
+      <textarea id="urls" placeholder="vmess://......&#10;trojan://......" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      <div class="tools">
+        <button type="button" class="btn" id="btnPaste">Tempel dari clipboard</button>
+        <button type="button" class="btn" id="btnFile">Impor dari file .txt</button>
+        <button type="button" class="btn" id="btnSample">Isi contoh</button>
+        <button type="button" class="btn" id="btnClear">Bersihkan</button>
+        <input type="file" id="fileInput" accept=".txt,.yaml,.yml,.conf,text/plain" class="hidden">
+      </div>
+      <div class="count" id="lineCount">Belum ada link.</div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label class="f" for="format">Output Format</label>
+        <select id="format">
+          <option value="clash" selected>Clash</option>
+          <option value="clash-meta">Clash Meta / Mihomo</option>
+          <option value="surfboard">Surfboard</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="f" for="mode">Mode</label>
+        <select id="mode">
+          <option value="manual" selected>Manual</option>
+          <option value="auto">Otomatis (template lengkap)</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="manualOpts">
+      <details class="adv" id="advDetails">
+        <summary>Pengaturan lanjutan</summary>
+        <div class="adv-body">
+          <div class="row">
+            <div class="field">
+              <label class="f" for="optPort">Port campuran (mixed-port)</label>
+              <input type="number" id="optPort" value="7890" min="1" max="65535">
+            </div>
+            <div class="field">
+              <label class="f" for="optGroup">Nama grup utama</label>
+              <input type="text" id="optGroup" value="PROXY" maxlength="40">
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label class="f" for="optRuleMode">Mode aturan (mode)</label>
+              <select id="optRuleMode">
+                <option value="rule" selected>Rule — ikut aturan di bawah</option>
+                <option value="global">Global — semua lewat proxy</option>
+                <option value="direct">Direct — semua langsung</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="f" for="optRules">Preset aturan</label>
+              <select id="optRules">
+                <option value="standar" selected>Standar — situs Indonesia langsung, sisanya proxy</option>
+                <option value="global">Semua lewat proxy</option>
+                <option value="lokal">Hanya jaringan lokal yang langsung</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label class="f" for="optAuto">Grup AUTO (pilih server tercepat)</label>
+              <select id="optAuto">
+                <option value="1" selected>Ya, sertakan</option>
+                <option value="0">Tidak</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="f" for="optDns">DNS fake-ip</label>
+              <select id="optDns">
+                <option value="1" selected>Aktif</option>
+                <option value="0">Nonaktif</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label class="f" for="optLan">Izinkan LAN (allow-lan)</label>
+              <select id="optLan">
+                <option value="0" selected>Tidak</option>
+                <option value="1">Ya</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="f" for="optIpv6">IPv6</label>
+              <select id="optIpv6">
+                <option value="0" selected>Nonaktif</option>
+                <option value="1">Aktif</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label class="f" for="optDedupe">Link duplikat</label>
+              <select id="optDedupe">
+                <option value="1" selected>Buang duplikat</option>
+                <option value="0">Simpan semua</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="f" for="optLog">Level log</label>
+              <select id="optLog">
+                <option value="info" selected>info</option>
+                <option value="warning">warning</option>
+                <option value="error">error</option>
+                <option value="silent">silent</option>
+                <option value="debug">debug</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div style="margin-top:22px">
+      <button type="submit" class="submit" id="btnSubmit">SUBMIT <span aria-hidden="true">✓</span></button>
+    </div>
+  </form>
+
+  <section id="result" class="card" aria-live="polite">
+    <div id="statusBox"></div>
+    <div id="proxySection">
+      <h2 id="proxyTitle">Akun yang terbaca</h2>
+      <ul class="plist" id="proxyList"></ul>
+    </div>
+    <h2 id="outTitle">Hasil konfigurasi</h2>
+    <div class="codewrap"><pre id="output" tabindex="0"></pre></div>
+    <div class="actions">
+      <div class="fname">
+        <input type="text" id="fileName" value="clash" maxlength="60" aria-label="Nama file">
+        <span class="ext" id="fileExt">.yaml</span>
+      </div>
+      <button type="button" class="btn primary" id="btnDownload">Unduh file</button>
+      <button type="button" class="btn" id="btnCopy">Salin konfigurasi</button>
+    </div>
+    <p class="note" id="importNote"></p>
+  </section>
+
+  <p class="note"><b>Cara pakai:</b> tempel link akun → pilih format → tekan <b>SUBMIT</b> → unduh file hasilnya → impor file itu di aplikasi Clash / Clash Meta / Surfboard kamu. Untuk akun <b>vless</b>, <b>hysteria2</b>, dan <b>tuic</b>, pakai format <b>Clash Meta / Mihomo</b> karena Clash biasa dan Surfboard tidak mendukungnya.</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var lastOutput = "", lastExt = ".yaml", toastTimer = null;
+
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+
+/* ---------- helpers ---------- */
+function b64decode(s){
+  s = String(s).trim().replace(/\s+/g,"").replace(/-/g,"+").replace(/_/g,"/");
+  while (s.length % 4) s += "=";
+  var bin = atob(s), bytes = new Uint8Array(bin.length);
+  for (var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder("utf-8").decode(bytes);
+}
+function b64encodeUtf8(s){
+  var bytes = new TextEncoder().encode(s), bin = "";
+  bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+function safeDecode(s){
+  try { return decodeURIComponent(s); } catch(e){ return s; }
+}
+function q(s){ return JSON.stringify(String(s)); } /* valid YAML double-quoted scalar */
+function cleanName(n, fallback){
+  n = safeDecode(String(n||"")).trim();
+  return n || fallback;
+}
+function isTrue(v){ return v === true || v === 1 || v === "1" || v === "true" || v === "tls"; }
+
+/* ---------- parsers: each returns a proxy object or throws ---------- */
+function parseVmess(url){
+  var body = url.slice("vmess://".length).split("#")[0];
+  var j;
+  try { j = JSON.parse(b64decode(body)); }
+  catch(e){ throw new Error("isi vmess bukan base64 JSON yang valid"); }
+  if (!j.add || !j.port || !j.id) throw new Error("vmess tidak punya server/port/uuid");
+  var p = {
+    name: cleanName(j.ps, "VMess " + j.add), type:"vmess",
+    server:String(j.add), port:parseInt(j.port,10),
+    uuid:String(j.id), alterId:parseInt(j.aid||0,10)||0,
+    cipher:(j.scy && j.scy!=="auto") ? String(j.scy) : "auto",
+    tls:isTrue(j.tls), network:String(j.net||"tcp").toLowerCase()
+  };
+  if (j.sni) p.servername = String(j.sni);
+  else if (p.tls && j.host) p.servername = String(j.host).split(",")[0];
+  if (j.alpn) p.alpn = String(j.alpn).split(",").map(function(x){return x.trim();}).filter(Boolean);
+  if (j.fp) p.fingerprint = String(j.fp);
+  if (p.network === "ws"){
+    p.ws = { path:String(j.path||"/"), host:j.host ? String(j.host).split(",")[0] : "" };
+  } else if (p.network === "grpc"){
+    p.grpc = { service:String(j.path||"") };
+  } else if (p.network === "h2"){
+    p.h2 = { path:String(j.path||"/"), host:j.host ? String(j.host).split(",") : [] };
+  } else if (p.network === "http"){
+    p.http = { path:[String(j.path||"/")], host:j.host ? String(j.host).split(",") : [] };
+  }
+  return p;
+}
+
+function parseUrlLike(url){
+  var u = new URL(url);
+  var params = {};
+  u.searchParams.forEach(function(v,k){ params[k.toLowerCase()] = v; });
+  return { u:u, params:params, name:cleanName(u.hash.replace(/^#/,""), "") };
+}
+
+function applyTransport(p, params){
+  var net = (params.type || params.network || "tcp").toLowerCase();
+  p.network = net;
+  if (net === "ws"){
+    p.ws = { path: params.path || "/", host: params.host || "" };
+  } else if (net === "grpc"){
+    p.grpc = { service: params.servicename || params["service-name"] || params.path || "" };
+  } else if (net === "h2" || net === "http2"){
+    p.network = "h2";
+    p.h2 = { path: params.path || "/", host: params.host ? params.host.split(",") : [] };
+  } else if (net === "httpupgrade"){
+    p.ws = { path: params.path || "/", host: params.host || "" };
+    p.network = "ws"; p.wsUpgrade = true;
+  }
+}
+
+function parseVless(url){
+  var r = parseUrlLike(url), u = r.u, prm = r.params;
+  if (!u.hostname || !u.port || !u.username) throw new Error("vless tidak punya server/port/uuid");
+  var sec = (prm.security || "").toLowerCase();
+  var p = {
+    name: r.name || ("VLESS " + u.hostname), type:"vless",
+    server:u.hostname, port:parseInt(u.port,10),
+    uuid:safeDecode(u.username), tls:(sec==="tls"||sec==="reality"),
+    network:"tcp"
+  };
+  if (prm.flow) p.flow = prm.flow;
+  if (prm.sni) p.servername = prm.sni;
+  if (prm.fp) p.fingerprint = prm.fp;
+  if (prm.alpn) p.alpn = prm.alpn.split(",").map(function(x){return x.trim();}).filter(Boolean);
+  if (isTrue(prm.allowinsecure) || isTrue(prm.insecure)) p.skipCert = true;
+  if (sec === "reality"){
+    p.reality = { publicKey: prm.pbk || "", shortId: prm.sid || "" };
+    if (!p.reality.publicKey) throw new Error("vless reality tanpa public key (pbk)");
+  }
+  applyTransport(p, prm);
+  return p;
+}
+
+function parseTrojan(url){
+  var r = parseUrlLike(url), u = r.u, prm = r.params;
+  if (!u.hostname || !u.port || !u.username) throw new Error("trojan tidak punya server/port/password");
+  var p = {
+    name: r.name || ("Trojan " + u.hostname), type:"trojan",
+    server:u.hostname, port:parseInt(u.port,10),
+    password:safeDecode(u.username), tls:true, network:"tcp"
+  };
+  if (prm.sni || prm.peer) p.servername = prm.sni || prm.peer;
+  if (prm.fp) p.fingerprint = prm.fp;
+  if (prm.alpn) p.alpn = prm.alpn.split(",").map(function(x){return x.trim();}).filter(Boolean);
+  if (isTrue(prm.allowinsecure) || isTrue(prm.insecure)) p.skipCert = true;
+  applyTransport(p, prm);
+  return p;
+}
+
+function parseSS(url){
+  var rest = url.slice("ss://".length);
+  var hashIdx = rest.indexOf("#");
+  var name = hashIdx >= 0 ? cleanName(rest.slice(hashIdx+1), "") : "";
+  if (hashIdx >= 0) rest = rest.slice(0, hashIdx);
+  var query = "";
+  var qIdx = rest.indexOf("?");
+  if (qIdx >= 0){ query = rest.slice(qIdx+1); rest = rest.slice(0, qIdx); }
+  var cipher, password, server, port;
+  var atIdx = rest.lastIndexOf("@");
+  if (atIdx >= 0){
+    var userinfo = rest.slice(0, atIdx), hostport = rest.slice(atIdx+1);
+    var decoded = userinfo;
+    if (userinfo.indexOf(":") < 0){
+      try { decoded = b64decode(userinfo); } catch(e){ throw new Error("bagian akun ss tidak valid"); }
+    } else {
+      decoded = safeDecode(userinfo);
+    }
+    var ci = decoded.indexOf(":");
+    if (ci < 0) throw new Error("ss tidak punya cipher:password");
+    cipher = decoded.slice(0, ci); password = decoded.slice(ci+1);
+    var hp = splitHostPort(hostport); server = hp[0]; port = hp[1];
+  } else {
+    var all;
+    try { all = b64decode(rest); } catch(e){ throw new Error("isi ss bukan base64 yang valid"); }
+    var m = all.match(/^([^:]+):(.+)@(.+):(\d+)$/);
+    if (!m) throw new Error("format ss lama tidak dikenali");
+    cipher = m[1]; password = m[2]; server = m[3]; port = parseInt(m[4],10);
+  }
+  if (!server || !port) throw new Error("ss tidak punya server/port");
+  var p = { name:name || ("SS " + server), type:"ss", server:server, port:port,
+            cipher:cipher, password:password, udp:true };
+  if (query){
+    var params = new URLSearchParams(query);
+    var plugin = params.get("plugin");
+    if (plugin){
+      var parts = plugin.split(";");
+      var pname = parts[0];
+      var opts = {};
+      parts.slice(1).forEach(function(kv){
+        var i = kv.indexOf("=");
+        if (i > 0) opts[kv.slice(0,i)] = kv.slice(i+1); else if (kv) opts[kv] = true;
+      });
+      if (pname.indexOf("obfs") >= 0){
+        p.plugin = "obfs";
+        p.pluginOpts = { mode: opts.obfs || "http", host: opts["obfs-host"] || "" };
+      } else if (pname.indexOf("v2ray") >= 0){
+        p.plugin = "v2ray-plugin";
+        p.pluginOpts = { mode: opts.mode || "websocket", host: opts.host || "",
+                         path: opts.path || "/", tls: !!opts.tls };
+      }
+    }
+  }
+  return p;
+}
+
+function splitHostPort(s){
+  s = safeDecode(s).replace(/\/$/,"");
+  if (s.charAt(0) === "["){
+    var end = s.indexOf("]");
+    return [s.slice(1,end), parseInt(s.slice(end+2),10)];
+  }
+  var i = s.lastIndexOf(":");
+  return [s.slice(0,i), parseInt(s.slice(i+1),10)];
+}
+
+function parseSSR(url){
+  var body = url.slice("ssr://".length).split("#")[0];
+  var decoded;
+  try { decoded = b64decode(body); } catch(e){ throw new Error("isi ssr bukan base64 yang valid"); }
+  var main = decoded, params = {};
+  var qi = decoded.indexOf("/?");
+  if (qi >= 0){
+    main = decoded.slice(0, qi);
+    new URLSearchParams(decoded.slice(qi+2)).forEach(function(v,k){
+      try { params[k] = b64decode(v); } catch(e){ params[k] = v; }
+    });
+  }
+  var parts = main.split(":");
+  if (parts.length < 6) throw new Error("format ssr tidak lengkap");
+  var password;
+  try { password = b64decode(parts[5]); } catch(e){ password = parts[5]; }
+  return {
+    name: cleanName(params.remarks, "SSR " + parts[0]), type:"ssr",
+    server:parts[0], port:parseInt(parts[1],10), protocol:parts[2],
+    cipher:parts[3], obfs:parts[4], password:password,
+    protocolParam:params.protoparam || "", obfsParam:params.obfsparam || "", udp:true
+  };
+}
+
+function parseHysteria2(url){
+  var r = parseUrlLike(url), u = r.u, prm = r.params;
+  if (!u.hostname || !u.port) throw new Error("hysteria2 tidak punya server/port");
+  var p = {
+    name: r.name || ("Hysteria2 " + u.hostname), type:"hysteria2",
+    server:u.hostname, port:parseInt(u.port,10),
+    password:safeDecode(u.username || ""), tls:true
+  };
+  if (prm.sni) p.servername = prm.sni;
+  if (isTrue(prm.insecure) || isTrue(prm.allowinsecure)) p.skipCert = true;
+  if (prm.obfs){ p.obfs = prm.obfs; p.obfsPassword = prm["obfs-password"] || ""; }
+  if (prm.up) p.up = prm.up;
+  if (prm.down) p.down = prm.down;
+  if (prm.alpn) p.alpn = prm.alpn.split(",").map(function(x){return x.trim();}).filter(Boolean);
+  return p;
+}
+
+function parseTuic(url){
+  var r = parseUrlLike(url), u = r.u, prm = r.params;
+  if (!u.hostname || !u.port || !u.username) throw new Error("tuic tidak punya server/port/uuid");
+  var p = {
+    name: r.name || ("TUIC " + u.hostname), type:"tuic",
+    server:u.hostname, port:parseInt(u.port,10),
+    uuid:safeDecode(u.username), password:safeDecode(u.password || ""), tls:true
+  };
+  if (prm.sni) p.servername = prm.sni;
+  if (isTrue(prm.allowinsecure) || isTrue(prm.insecure) || isTrue(prm.allow_insecure)) p.skipCert = true;
+  if (prm.alpn) p.alpn = prm.alpn.split(",").map(function(x){return x.trim();}).filter(Boolean);
+  if (prm.congestion_control || prm["congestion-controller"]) p.congestion = prm.congestion_control || prm["congestion-controller"];
+  if (prm.udp_relay_mode || prm["udp-relay-mode"]) p.udpRelay = prm.udp_relay_mode || prm["udp-relay-mode"];
+  return p;
+}
+
+function parseSocksHttp(url, type){
+  var r = parseUrlLike(url), u = r.u;
+  if (!u.hostname || !u.port) throw new Error(type + " tidak punya server/port");
+  var p = {
+    name: r.name || (type.toUpperCase() + " " + u.hostname),
+    type: type === "socks5" || type === "socks" ? "socks5" : "http",
+    server:u.hostname, port:parseInt(u.port,10), udp:true
+  };
+  if (u.username) p.username = safeDecode(u.username);
+  if (u.password) p.password = safeDecode(u.password);
+  if (url.indexOf("https://") === 0){ p.tls = true; p.servername = u.hostname; }
+  return p;
+}
+
+function parseLine(line){
+  var lower = line.toLowerCase();
+  if (lower.indexOf("vmess://") === 0) return parseVmess(line);
+  if (lower.indexOf("vless://") === 0) return parseVless(line);
+  if (lower.indexOf("trojan://") === 0) return parseTrojan(line);
+  if (lower.indexOf("ssr://") === 0) return parseSSR(line);
+  if (lower.indexOf("ss://") === 0) return parseSS(line);
+  if (lower.indexOf("hysteria2://") === 0 || lower.indexOf("hy2://") === 0) return parseHysteria2(line);
+  if (lower.indexOf("tuic://") === 0) return parseTuic(line);
+  if (lower.indexOf("socks5://") === 0) return parseSocksHttp(line, "socks5");
+  if (lower.indexOf("socks://") === 0) return parseSocksHttp(line, "socks");
+  if (lower.indexOf("http://") === 0 || lower.indexOf("https://") === 0) return parseSocksHttp(line, "http");
+  throw new Error("protokol tidak dikenali");
+}
+
+/* Expand pasted base64 subscription blobs into lines */
+function expandLines(raw){
+  var out = [];
+  raw.split(/\r?\n/).forEach(function(line){
+    line = line.trim();
+    if (!line) return;
+    if (line.indexOf("://") < 0 && line.length > 40 && /^[A-Za-z0-9+/=_-]+$/.test(line)){
+      try {
+        var dec = b64decode(line);
+        if (dec.indexOf("://") >= 0){
+          dec.split(/\r?\n/).forEach(function(l){ if (l.trim()) out.push(l.trim()); });
+          return;
+        }
+      } catch(e){ /* fall through */ }
+    }
+    out.push(line);
+  });
+  return out;
+}
+
+/* ---------- Clash / Clash Meta YAML ---------- */
+function proxyYaml(p){
+  var L = [];
+  function add(k, v){ L.push("    " + k + ": " + v); }
+  L.push("  - name: " + q(p.name));
+  add("type", p.type);
+  add("server", q(p.server));
+  add("port", p.port);
+  if (p.type === "vmess"){
+    add("uuid", q(p.uuid)); add("alterId", p.alterId); add("cipher", q(p.cipher));
+    add("udp", "true");
+    if (p.tls) add("tls", "true");
+    if (p.servername) add("servername", q(p.servername));
+    if (p.fingerprint) add("client-fingerprint", q(p.fingerprint));
+    if (p.alpn) add("alpn", "[" + p.alpn.map(q).join(", ") + "]");
+  } else if (p.type === "vless"){
+    add("uuid", q(p.uuid)); add("udp", "true");
+    if (p.flow) add("flow", q(p.flow));
+    if (p.tls) add("tls", "true");
+    if (p.servername) add("servername", q(p.servername));
+    if (p.skipCert) add("skip-cert-verify", "true");
+    if (p.fingerprint) add("client-fingerprint", q(p.fingerprint));
+    if (p.alpn) add("alpn", "[" + p.alpn.map(q).join(", ") + "]");
+    if (p.reality){
+      L.push("    reality-opts:");
+      L.push("      public-key: " + q(p.reality.publicKey));
+      if (p.reality.shortId) L.push("      short-id: " + q(p.reality.shortId));
+    }
+  } else if (p.type === "trojan"){
+    add("password", q(p.password)); add("udp", "true");
+    if (p.servername) add("sni", q(p.servername));
+    if (p.skipCert) add("skip-cert-verify", "true");
+    if (p.fingerprint) add("client-fingerprint", q(p.fingerprint));
+    if (p.alpn) add("alpn", "[" + p.alpn.map(q).join(", ") + "]");
+  } else if (p.type === "ss" || p.type === "ssr"){
+    add("cipher", q(p.cipher)); add("password", q(p.password)); add("udp", "true");
+    if (p.type === "ssr"){
+      add("protocol", q(p.protocol)); add("obfs", q(p.obfs));
+      if (p.protocolParam) add("protocol-param", q(p.protocolParam));
+      if (p.obfsParam) add("obfs-param", q(p.obfsParam));
+    }
+    if (p.plugin){
+      add("plugin", q(p.plugin));
+      L.push("    plugin-opts:");
+      Object.keys(p.pluginOpts).forEach(function(k){
+        var v = p.pluginOpts[k];
+        if (v === "" || v === false) return;
+        L.push("      " + k + ": " + (typeof v === "boolean" ? "true" : q(v)));
+      });
+    }
+  } else if (p.type === "hysteria2"){
+    add("password", q(p.password));
+    if (p.servername) add("sni", q(p.servername));
+    if (p.skipCert) add("skip-cert-verify", "true");
+    if (p.obfs){ add("obfs", q(p.obfs)); if (p.obfsPassword) add("obfs-password", q(p.obfsPassword)); }
+    if (p.up) add("up", q(p.up));
+    if (p.down) add("down", q(p.down));
+    if (p.alpn) add("alpn", "[" + p.alpn.map(q).join(", ") + "]");
+  } else if (p.type === "tuic"){
+    add("uuid", q(p.uuid)); add("password", q(p.password));
+    if (p.servername) add("sni", q(p.servername));
+    if (p.skipCert) add("skip-cert-verify", "true");
+    if (p.alpn) add("alpn", "[" + p.alpn.map(q).join(", ") + "]");
+    if (p.congestion) add("congestion-controller", q(p.congestion));
+    if (p.udpRelay) add("udp-relay-mode", q(p.udpRelay));
+  } else if (p.type === "socks5" || p.type === "http"){
+    if (p.username) add("username", q(p.username));
+    if (p.password) add("password", q(p.password));
+    if (p.tls){ add("tls", "true"); if (p.servername) add("sni", q(p.servername)); }
+    add("udp", "true");
+  }
+  if (p.network && p.network !== "tcp"){
+    add("network", q(p.network));
+    if (p.ws){
+      L.push("    ws-opts:");
+      L.push("      path: " + q(p.ws.path || "/"));
+      if (p.ws.host){
+        L.push("      headers:");
+        L.push("        Host: " + q(p.ws.host));
+      }
+      if (p.wsUpgrade) L.push("      v2ray-http-upgrade: true");
+    }
+    if (p.grpc){
+      L.push("    grpc-opts:");
+      L.push("      grpc-service-name: " + q(p.grpc.service || ""));
+    }
+    if (p.h2){
+      L.push("    h2-opts:");
+      L.push("      path: " + q(p.h2.path || "/"));
+      if (p.h2.host && p.h2.host.length)
+        L.push("      host: [" + p.h2.host.map(q).join(", ") + "]");
+    }
+    if (p.http){
+      L.push("    http-opts:");
+      L.push("      path: [" + p.http.path.map(q).join(", ") + "]");
+      if (p.http.host && p.http.host.length){
+        L.push("      headers:");
+        L.push("        Host: [" + p.http.host.map(q).join(", ") + "]");
+      }
+    }
+  }
+  return L.join("\n");
+}
+
+function buildClash(proxies, opts, meta){
+  var L = [];
+  L.push("# Konfigurasi " + (meta ? "Clash Meta / Mihomo" : "Clash") + " — dibuat dengan Generator Konfigurasi Clash");
+  L.push("mixed-port: " + opts.port);
+  L.push("allow-lan: " + (opts.lan ? "true" : "false"));
+  L.push("mode: " + opts.ruleMode);
+  L.push("log-level: " + opts.log);
+  L.push("ipv6: " + (opts.ipv6 ? "true" : "false"));
+  L.push("external-controller: " + q("127.0.0.1:9090"));
+  if (meta){
+    L.push("unified-delay: true");
+    L.push("tcp-concurrent: true");
+  }
+  if (opts.dns){
+    L.push("");
+    L.push("dns:");
+    L.push("  enable: true");
+    L.push("  ipv6: " + (opts.ipv6 ? "true" : "false"));
+    L.push("  enhanced-mode: fake-ip");
+    L.push("  fake-ip-range: 198.18.0.1/16");
+    L.push("  fake-ip-filter:");
+    L.push("    - " + q("*.lan"));
+    L.push("    - " + q("localhost.ptlogin2.qq.com"));
+    L.push("  default-nameserver:");
+    L.push("    - 223.5.5.5");
+    L.push("    - 8.8.8.8");
+    L.push("  nameserver:");
+    L.push("    - https://dns.alidns.com/dns-query");
+    L.push("    - https://doh.pub/dns-query");
+    L.push("  fallback:");
+    L.push("    - https://dns.google/dns-query");
+    L.push("    - https://cloudflare-dns.com/dns-query");
+  }
+  L.push("");
+  L.push("proxies:");
+  proxies.forEach(function(p){ L.push(proxyYaml(p)); });
+  L.push("");
+  L.push("proxy-groups:");
+  L.push("  - name: " + q(opts.group));
+  L.push("    type: select");
+  L.push("    proxies:");
+  if (opts.auto) L.push("      - " + q("AUTO"));
+  proxies.forEach(function(p){ L.push("      - " + q(p.name)); });
+  L.push("      - DIRECT");
+  if (opts.auto){
+    L.push("  - name: " + q("AUTO"));
+    L.push("    type: url-test");
+    L.push("    url: " + q("http://www.gstatic.com/generate_204"));
+    L.push("    interval: 300");
+    L.push("    tolerance: 50");
+    L.push("    proxies:");
+    proxies.forEach(function(p){ L.push("      - " + q(p.name)); });
+  }
+  L.push("");
+  L.push("rules:");
+  ruleList(opts).forEach(function(r){ L.push("  - " + r); });
+  return L.join("\n") + "\n";
+}
+
+function ruleList(opts){
+  var g = opts.group;
+  if (opts.rules === "global") return ["MATCH," + g];
+  var local = [
+    "DOMAIN-SUFFIX,local,DIRECT",
+    "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve",
+    "IP-CIDR,10.0.0.0/8,DIRECT,no-resolve",
+    "IP-CIDR,172.16.0.0/12,DIRECT,no-resolve",
+    "IP-CIDR,192.168.0.0/16,DIRECT,no-resolve",
+    "IP-CIDR,100.64.0.0/10,DIRECT,no-resolve"
+  ];
+  if (opts.rules === "lokal") return local.concat(["MATCH," + g]);
+  return local.concat(["GEOIP,ID,DIRECT", "MATCH," + g]);
+}
+
+/* ---------- Surfboard ---------- */
+var SURF_SUPPORTED = { vmess:1, trojan:1, ss:1, socks5:1, http:1 };
+function surfName(n){ return n.replace(/[=,]/g, " ").replace(/\s+/g," ").trim() || "Proxy"; }
+
+function buildSurfboard(proxies, opts){
+  var L = [];
+  L.push("# Konfigurasi Surfboard — dibuat dengan Generator Konfigurasi Clash");
+  L.push("");
+  L.push("[General]");
+  L.push("loglevel = notify");
+  L.push("dns-server = system, 223.5.5.5, 8.8.8.8");
+  L.push("skip-proxy = 127.0.0.1, 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, localhost, *.local");
+  L.push("ipv6 = " + (opts.ipv6 ? "true" : "false"));
+  L.push("");
+  L.push("[Proxy]");
+  L.push("DIRECT = direct");
+  proxies.forEach(function(p){
+    var parts = [surfName(p.name) + " = " + p.type, p.server, p.port];
+    if (p.type === "vmess"){
+      parts.push("username=" + p.uuid);
+      if (p.tls) parts.push("tls=true");
+      if (p.servername) parts.push("sni=" + p.servername);
+      if (p.network === "ws"){
+        parts.push("ws=true");
+        parts.push("ws-path=" + (p.ws.path || "/"));
+        if (p.ws.host) parts.push("ws-headers=Host:" + p.ws.host);
+      }
+    } else if (p.type === "trojan"){
+      parts.push("password=" + p.password);
+      parts.push("tls=true");
+      if (p.servername) parts.push("sni=" + p.servername);
+      if (p.network === "ws"){
+        parts.push("ws=true");
+        parts.push("ws-path=" + (p.ws.path || "/"));
+        if (p.ws.host) parts.push("ws-headers=Host:" + p.ws.host);
+      }
+    } else if (p.type === "ss"){
+      parts.push("encrypt-method=" + p.cipher);
+      parts.push("password=" + p.password);
+      if (p.plugin === "obfs"){
+        parts.push("obfs=" + (p.pluginOpts.mode || "http"));
+        if (p.pluginOpts.host) parts.push("obfs-host=" + p.pluginOpts.host);
+      }
+    } else if (p.type === "socks5" || p.type === "http"){
+      if (p.username) parts.push("username=" + p.username);
+      if (p.password) parts.push("password=" + p.password);
+      if (p.tls) parts.push("tls=true");
+    }
+    L.push(parts.join(", "));
+  });
+  L.push("");
+  L.push("[Proxy Group]");
+  var names = proxies.map(function(p){ return surfName(p.name); });
+  L.push(surfName(opts.group) + " = select" + (opts.auto ? ", AUTO" : "") + ", " + names.join(", ") + ", DIRECT");
+  if (opts.auto){
+    L.push("AUTO = url-test, " + names.join(", ") + ", url=http://www.gstatic.com/generate_204, interval=300, tolerance=50");
+  }
+  L.push("");
+  L.push("[Rule]");
+  ruleList(opts).forEach(function(r){
+    if (r.indexOf("MATCH,") === 0) L.push("FINAL," + surfName(r.slice(6)));
+    else L.push(r.replace(/,DIRECT/g, ",DIRECT").replace(/,no-resolve/g, ",no-resolve"));
+  });
+  return L.join("\n") + "\n";
+}
+
+/* ---------- main flow ---------- */
+function readOpts(){
+  var auto = $("mode").value === "auto";
+  if (auto){
+    return { port:7890, group:"PROXY", ruleMode:"rule", rules:"standar",
+             auto:true, dns:true, lan:false, ipv6:false, dedupe:true, log:"info" };
+  }
+  var port = parseInt($("optPort").value, 10);
+  if (!port || port < 1 || port > 65535) port = 7890;
+  var group = $("optGroup").value.trim() || "PROXY";
+  return {
+    port:port, group:group,
+    ruleMode:$("optRuleMode").value, rules:$("optRules").value,
+    auto:$("optAuto").value === "1", dns:$("optDns").value === "1",
+    lan:$("optLan").value === "1", ipv6:$("optIpv6").value === "1",
+    dedupe:$("optDedupe").value === "1", log:$("optLog").value
+  };
+}
+
+function dedupeNames(proxies){
+  var seen = {};
+  proxies.forEach(function(p){
+    var base = p.name, n = 2;
+    while (seen[p.name]){ p.name = base + " (" + n + ")"; n++; }
+    seen[p.name] = true;
+  });
+}
+
+function generate(){
+  var format = $("format").value;
+  var opts = readOpts();
+  var lines = expandLines($("urls").value);
+  var proxies = [], errors = [], seenLinks = {};
+
+  lines.forEach(function(line, i){
+    if (opts.dedupe){
+      if (seenLinks[line]) return;
+      seenLinks[line] = true;
+    }
+    try {
+      var p = parseLine(line);
+      if (!p.port || p.port < 1 || p.port > 65535) throw new Error("port tidak valid");
+      proxies.push(p);
+    } catch(e){
+      errors.push({ line:i+1, text:line.slice(0,60) + (line.length>60?"…":""), msg:e.message });
+    }
+  });
+
+  var warnings = [];
+  var usable = proxies;
+  if (format === "surfboard"){
+    usable = proxies.filter(function(p){ return SURF_SUPPORTED[p.type]; });
+    var skipped = proxies.filter(function(p){ return !SURF_SUPPORTED[p.type]; });
+    if (skipped.length){
+      warnings.push(skipped.length + " akun (" +
+        skipped.map(function(p){ return p.name + " [" + p.type + "]"; }).join(", ") +
+        ") dilewati karena Surfboard tidak mendukung protokolnya. Pakai format Clash Meta / Mihomo untuk akun tersebut.");
+    }
+  } else if (format === "clash"){
+    var metaOnly = proxies.filter(function(p){
+      return p.type === "vless" || p.type === "hysteria2" || p.type === "tuic";
+    });
+    if (metaOnly.length){
+      warnings.push(metaOnly.length + " akun (" +
+        metaOnly.map(function(p){ return p.type; }).join(", ") +
+        ") hanya didukung Clash Meta / Mihomo. Jika aplikasi Clash biasa gagal memuat file ini, ganti Output Format ke Clash Meta / Mihomo.");
+    }
+  }
+
+  dedupeNames(usable);
+
+  var result = $("result"), status = $("statusBox");
+  result.classList.add("show");
+
+  if (!lines.length){
+    status.innerHTML = '<div class="status err">Belum ada link. Tempel dulu link akun kamu (satu per baris), misalnya diawali <b>vmess://</b> atau <b>trojan://</b>, lalu tekan SUBMIT.</div>';
+    $("proxySection").classList.add("hidden");
+    $("output").textContent = "";
+    lastOutput = "";
+    result.scrollIntoView({behavior:"smooth", block:"start"});
+    return;
+  }
+  if (!usable.length){
+    var msg = proxies.length
+      ? "Semua akun terbaca, tetapi tidak ada yang didukung format ini. Ganti Output Format ke Clash Meta / Mihomo."
+      : "Tidak ada link yang berhasil dibaca. Periksa kembali link kamu — pastikan satu link utuh per baris dan diawali vmess://, vless://, trojan://, ss://, dan sejenisnya.";
+    status.innerHTML = '<div class="status err">' + msg + errList(errors) + "</div>";
+    renderProxyList(proxies, errors);
+    $("output").textContent = "";
+    lastOutput = "";
+    result.scrollIntoView({behavior:"smooth", block:"start"});
+    return;
+  }
+
+  var output, ext, title, note;
+  if (format === "surfboard"){
+    output = buildSurfboard(usable, opts); ext = ".conf";
+    title = "Hasil konfigurasi Surfboard";
+    note = "<b>Impor di Surfboard:</b> buka Surfboard → tab Config → tombol + → Import from file, lalu pilih file .conf yang kamu unduh. Setelah itu aktifkan grup <b>" + escapeHtml(opts.group) + "</b> di tab Proxy.";
+  } else {
+    var meta = format === "clash-meta";
+    output = buildClash(usable, opts, meta); ext = ".yaml";
+    title = "Hasil konfigurasi " + (meta ? "Clash Meta / Mihomo" : "Clash");
+    note = "<b>Impor di Clash:</b> buka aplikasi Clash / Clash Meta → Profiles → New Profile → File, lalu pilih file .yaml yang kamu unduh. Setelah aktif, pilih server di grup <b>" + escapeHtml(opts.group) + "</b> (atau AUTO untuk yang tercepat).";
+  }
+
+  lastOutput = output; lastExt = ext;
+  $("fileExt").textContent = ext;
+  if ($("fileName").value.trim() === "" || ["clash","surfboard"].indexOf($("fileName").value.trim()) >= 0){
+    $("fileName").value = format === "surfboard" ? "surfboard" : "clash";
+  }
+  $("outTitle").textContent = title;
+  $("output").textContent = output;
+  $("importNote").innerHTML = note;
+  renderProxyList(usable, errors);
+
+  var html = '<div class="status ok">Berhasil — <b>' + usable.length + " akun</b> dimasukkan ke konfigurasi " +
+    (format === "surfboard" ? "Surfboard" : format === "clash-meta" ? "Clash Meta / Mihomo" : "Clash") + ".</div>";
+  if (warnings.length){
+    html += '<div class="status warn">' + warnings.map(escapeHtml).join("<br>") + "</div>";
+  }
+  if (errors.length){
+    html += '<div class="status warn">' + errors.length + " baris dilewati karena tidak terbaca:" + errList(errors) + "</div>";
+  }
+  status.innerHTML = html;
+  result.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function errList(errors){
+  if (!errors.length) return "";
+  return "<ul>" + errors.map(function(e){
+    return "<li>Baris " + e.line + ": " + escapeHtml(e.msg) + " — <code>" + escapeHtml(e.text) + "</code></li>";
+  }).join("") + "</ul>";
+}
+function escapeHtml(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function renderProxyList(proxies, errors){
+  var sec = $("proxySection"), list = $("proxyList");
+  if (!proxies.length && !errors.length){ sec.classList.add("hidden"); return; }
+  sec.classList.remove("hidden");
+  $("proxyTitle").textContent = "Akun yang terbaca (" + proxies.length + ")";
+  list.innerHTML = proxies.map(function(p){
+    return "<li><span class=\"tag\">" + escapeHtml(p.type) + "</span>" +
+      "<span class=\"nm\">" + escapeHtml(p.name) + "</span>" +
+      "<span class=\"sv\">" + escapeHtml(p.server) + ":" + p.port + "</span></li>";
+  }).join("");
+}
+
+/* ---------- UI wiring ---------- */
+function updateCount(){
+  var lines = expandLines($("urls").value);
+  $("lineCount").textContent = lines.length
+    ? lines.length + " baris link siap diproses."
+    : "Belum ada link.";
+}
+$("urls").addEventListener("input", updateCount);
+$("mode").addEventListener("change", function(){
+  $("manualOpts").classList.toggle("hidden", this.value === "auto");
+});
+$("format").addEventListener("change", function(){
+  var ext = this.value === "surfboard" ? ".conf" : ".yaml";
+  $("fileExt").textContent = ext;
+});
+
+$("form").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var btn = $("btnSubmit");
+  btn.disabled = true;
+  try { generate(); }
+  catch(e){
+    $("result").classList.add("show");
+    $("statusBox").innerHTML = '<div class="status err">Terjadi kesalahan saat memproses: ' + escapeHtml(e.message) + "</div>";
+  }
+  btn.disabled = false;
+});
+
+$("btnClear").addEventListener("click", function(){
+  $("urls").value = ""; updateCount(); $("urls").focus();
+});
+$("btnPaste").addEventListener("click", function(){
+  if (!navigator.clipboard || !navigator.clipboard.readText){
+    toast("Browser tidak mengizinkan tempel otomatis — tempel manual di kotak di atas.");
+    $("urls").focus(); return;
+  }
+  navigator.clipboard.readText().then(function(text){
+    if (!text){ toast("Clipboard kosong."); return; }
+    var cur = $("urls").value.trim();
+    $("urls").value = cur ? cur + "\n" + text.trim() : text.trim();
+    updateCount(); toast("Link ditempel dari clipboard.");
+  }).catch(function(){
+    toast("Tidak bisa membaca clipboard — tempel manual di kotak di atas.");
+    $("urls").focus();
+  });
+});
+$("btnFile").addEventListener("click", function(){ $("fileInput").click(); });
+$("fileInput").addEventListener("change", function(){
+  var f = this.files && this.files[0];
+  if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var cur = $("urls").value.trim();
+    var text = String(reader.result || "").trim();
+    $("urls").value = cur ? cur + "\n" + text : text;
+    updateCount(); toast("Isi file " + f.name + " dimasukkan.");
+  };
+  reader.readAsText(f);
+  this.value = "";
+});
+$("btnSample").addEventListener("click", function(){
+  var vmess = "vmess://" + b64encodeUtf8(JSON.stringify({
+    v:"2", ps:"Contoh VMess WS TLS", add:"sg1.contoh-server.com", port:"443",
+    id:"b831381d-6324-4d53-ad4f-8cda48b30811", aid:"0", scy:"auto",
+    net:"ws", type:"none", host:"sg1.contoh-server.com", path:"/vmess",
+    tls:"tls", sni:"sg1.contoh-server.com"
+  }));
+  var sample = [
+    vmess,
+    "trojan://password-contoh@id1.contoh-server.com:443?sni=id1.contoh-server.com#Contoh%20Trojan",
+    "vless://b831381d-6324-4d53-ad4f-8cda48b30811@sg2.contoh-server.com:443?encryption=none&security=tls&type=ws&host=sg2.contoh-server.com&path=%2Fvless&sni=sg2.contoh-server.com#Contoh%20VLESS"
+  ].join("\n");
+  $("urls").value = sample;
+  updateCount();
+  toast("Contoh link dimasukkan — tekan SUBMIT untuk melihat hasilnya.");
+});
+
+$("btnCopy").addEventListener("click", function(){
+  if (!lastOutput){ toast("Belum ada hasil — tekan SUBMIT dulu."); return; }
+  function done(){ toast("Konfigurasi disalin."); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(lastOutput).then(done).catch(function(){ fallbackCopy(); });
+  } else fallbackCopy();
+  function fallbackCopy(){
+    var ta = document.createElement("textarea");
+    ta.value = lastOutput; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch(e){ toast("Gagal menyalin — salin manual dari kotak hasil."); }
+    document.body.removeChild(ta);
+  }
+});
+$("btnDownload").addEventListener("click", function(){
+  if (!lastOutput){ toast("Belum ada hasil — tekan SUBMIT dulu."); return; }
+  var name = ($("fileName").value.trim() || "clash").replace(/[\\/:*?"<>|]/g, "-");
+  var blob = new Blob([lastOutput], {type:"text/yaml;charset=utf-8"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name + lastExt;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  toast("File " + name + lastExt + " diunduh.");
+});
+
+updateCount();
+})();
+</script>
+</body>
+</html>
